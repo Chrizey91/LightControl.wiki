@@ -21,3 +21,29 @@ Communicator communicator = CommunicationsFactory.createReliableButSlowCommunica
 // Unencrypted UDP-communicator
 Communicator communicator = CommunicationsFactory.createUnreliableButFastCommunicator(CONTEXT, IP, PORT);
 ```
+From here on, each communicator works the same. The reason for that is that in general, now you are simply sending and receiving messages.
+
+## Communicating
+Communication via TCP and/or UDP is not allowed to be on the main-thread by the android API. It will crash when you try to. Luckely, when you are using the this communications API, you won't have to think about it in any way, as everything will be handled for you.
+
+With your communicator created, you can set up the communications pipeline. Let's say you want to send a message testing if the receiver is available (mesage will be `"PING"`). Then, we wait for an answer of the receiver, telling us, that it is available (message will be `"HELLO"`). When the answer is received, we want to send send another message, which could be a password or something completely different ("COOL, I FOUND YOU").
+
+```Java
+// This needs to be created first as TCP or UDP communicator
+Communicator communicator;
+communicator.sendMessage("PING");
+communicator.receiveAnswer(new Communicator.OnReceiveAnswerListener() {
+                @Override
+                public void onReceiveAnswer(String answer) {
+                    if (answer.contains("HELLO")) {
+                        communicator.sendMessage("COOL I FOUND YOU");
+                    }
+                }
+            });
+```
+
+Executing this code won't do anything. You now simply set up the pipeline without starting it. By running the following line, you will execute the pipeline:
+```Java
+communicator.execute();
+```
+Now, the pipeline will be executed. Internally, a thread is created executing a TCP or UDP connection, recpectively. The cool thing about this pipeline is that you could even execute it another time bu calling the `execute()` command again.
