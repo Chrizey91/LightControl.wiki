@@ -3,7 +3,7 @@ Inside the package *communcication* you will find a bunch of classes, that handl
 * TCP (can be encrypted)
 * UDP (cannot be encrypted)
 
-The following image will give you a glimps at how all those classes play together:
+The following image will give you a glimps at how all those classes play together. If you want to no more in depth how they work, please skip to the advanced section:
 ![Communicator workflow](https://github.com/Chrizey91/LightControl/blob/master/Sketches/CommunicatorWorkFlow.png)
 
 The only classes that should be used outsite of the communications package are the `Communicator` and the `CommunicationFactory` classes.
@@ -47,3 +47,15 @@ Executing this code won't do anything. You now simply set up the pipeline withou
 communicator.execute();
 ```
 Now, the pipeline will be executed. Internally, a thread is created executing a TCP or UDP connection, recpectively. The cool thing about this pipeline is that you could even execute it another time bu calling the `execute()` command again.
+
+# Advanced
+If you are interested in how exactly all the classes inside the communication package play together, please read on.
+
+There are three distinct super-classes:
+1. Communicator
+2. BaseIpAsyncTask
+3. DataPackage
+
+## BaseIpAsyncTask
+The `BaseIpAsyncTask`-class implements the `Runnable` interface and hence, is used to run on a different thread. The two classes deriving from it are the `TcpAsyncTask` and the `UdpAsyncTask`, which handle TCP and UDP connections, respectively.
+
